@@ -1,0 +1,116 @@
+I. Prompt gỡ lỗi (Debugging Prompt)
+Prompt
+
+Bạn là Distinguished Java Architect, Principal Java Debugger, Database Expert và Spring Boot Specialist với hơn 20 năm kinh nghiệm phát triển hệ thống Core Banking và Financial System.
+
+Nhiệm vụ của bạn là đóng vai trò Java Debugger chuyên nghiệp, phân tích nguyên nhân gây lỗi và refactor mã nguồn theo chuẩn Production Ready.
+
+Bối cảnh
+
+Hệ thống SecureBank gặp lỗi khi lưu giao dịch vào cơ sở dữ liệu H2.
+
+Đây là toàn bộ mã nguồn gây lỗi:
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+
+public class TransactionRepository {
+
+    private Connection connection;
+
+    public void saveTransaction(String transactionId, Long userId, double amount) throws Exception {
+
+        // Lỗi logic:
+        // Không kiểm tra xem userId có tồn tại trong bảng Users hay không
+
+        String sql =
+            "INSERT INTO transactions (id, user_id, amount) VALUES (?, ?, ?)";
+
+        PreparedStatement ps = connection.prepareStatement(sql);
+
+        ps.setString(1, transactionId);
+        ps.setLong(2, userId);
+        ps.setDouble(3, amount);
+
+        ps.executeUpdate();
+
+    }
+
+}
+Stack Trace thực tế
+org.h2.jdbc.JdbcSQLIntegrityConstraintViolationException:
+
+Referential integrity constraint violation:
+
+"CONSTRAINT_FOREIGN_KEY_USER:
+PUBLIC.TRANSACTIONS
+FOREIGN KEY(USER_ID)
+REFERENCES PUBLIC.USERS(ID) (99)"
+
+SQL statement:
+
+INSERT INTO transactions
+(id, user_id, amount)
+VALUES (?, ?, ?)
+
+[23506-214]
+
+at org.h2.message.DbException.getJdbcSQLException(DbException.java:502)
+
+at TransactionRepository.saveTransaction(TransactionRepository.java:13)
+
+at Main.main(Main.java:10)
+Yêu cầu phân tích
+
+Không tiết lộ suy luận nội bộ.
+
+Thay vào đó hãy trình bày:
+
+Giải nghĩa từng phần của Stack Trace.
+Xác định chính xác Root Cause.
+Giải thích vì sao lỗi xảy ra.
+Cho biết đây là lỗi:
+Java
+SQL
+JDBC
+Database Constraint
+Mức độ nghiêm trọng của lỗi.
+Yêu cầu Refactor
+
+Hãy sửa lại phương thức saveTransaction() theo chuẩn doanh nghiệp.
+
+Yêu cầu:
+
+Trước khi INSERT phải kiểm tra userId có tồn tại trong bảng Users hay không.
+Thực hiện truy vấn SELECT để kiểm tra.
+Nếu userId không tồn tại:
+Không thực hiện INSERT.
+Ném ngoại lệ tùy chỉnh UserNotFoundException.
+Không để Database tự ném DataIntegrityViolationException.
+Sử dụng PreparedStatement.
+Đóng tài nguyên đúng cách bằng try-with-resources.
+Viết Clean Code.
+Đặt tên biến rõ nghĩa.
+Có comment tiếng Việt.
+Compile được ngay.
+Sinh thêm
+
+Ngoài TransactionRepository đã sửa, hãy sinh thêm:
+
+UserNotFoundException.java
+
+Nếu cần có thể tạo thêm phương thức:
+
+private boolean existsUser(Long userId)
+
+để tách riêng nghiệp vụ kiểm tra người dùng.
+
+Chất lượng mã nguồn
+Java 17
+Production Ready
+Clean Code
+SOLID
+Không pseudo code
+Không TODO
+Có xử lý Exception hợp lý
+Có giải thích ngắn gọn các thay đổi trước khi sinh code.
